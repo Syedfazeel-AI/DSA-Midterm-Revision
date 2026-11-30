@@ -6,6 +6,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "Benchmark",
+            "request": "launch",
+            "mainClass": "Benchmark",
+            "projectName": "DSA_prac_90dacf84"
+        },
+        {
+            "type": "java",
             "name": "BookEngine",
             "request": "launch",
             "mainClass": "BookEngine",
