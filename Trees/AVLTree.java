@@ -7,11 +7,13 @@ public class AVLTree {
     private AVLTree left;
     private AVLTree right;
 
-    private AVLTree(){
+    // Constructor 1: Sirf NIL sentinel node banane ke liye
+    private AVLTree() {
         left = right = this;
         height = -1;
     }
 
+    // Constructor 2: Rotations ke dauran naya child + auto-height banane ke liye
     private AVLTree(int key, AVLTree left, AVLTree right) {
         this.key = key;
         this.left = left;
@@ -19,23 +21,17 @@ public class AVLTree {
         height = 1 + Math.max(left.height, right.height);
     }
 
+    // Constructor 3: Public constructor (naya leaf node, height = 0 default)
     public AVLTree(int key) {
         this.key = key;
         left = right = NIL;
     }
 
+    // Shared NIL sentinel (replaces null everywhere)
     public static final AVLTree NIL = new AVLTree();
 
-    public boolean add(int key){
-        int oldSize = size();
-        grow(key);
-        return size() > oldSize;
-    }
-
     public int size() {
-        if (this == NIL) {
-            return 0;
-        }
+        if (this == NIL) return 0;
         return 1 + left.size() + right.size();
     }
 
@@ -43,116 +39,77 @@ public class AVLTree {
         return height;
     }
 
+    // Public add(): returns true if inserted, false if duplicate
+    public boolean add(int key) {
+        int oldSize = size();
+        grow(key);
+        return size() > oldSize;
+    }
+
+    // Recursive BST Insert + Automatic AVL Rebalancing
     public AVLTree grow(int key) {
-        if (this == NIL)
-            return new AVLTree(key);
-        if (key == this.key)
-            return this; // Duplicate key, do nothing
+        if (this == NIL) return new AVLTree(key);   // Base case: khali jagah mil gayi
+        if (key == this.key) return this;           // Duplicate ignore karo
+
         if (key < this.key) {
-            left = left.grow(key);
+            left = left.grow(key);                  // Chota hai -> Left jao
         } else {
-            right = right.grow(key);
+            right = right.grow(key);                // Bara hai -> Right jao
         }
-        rebalance();
+
+        rebalance();                                // Wapas aate hue balance check karo!
         height = 1 + Math.max(left.height, right.height);
         return this;
     }
 
-    // Balance Factor check karta hai aur zaroorat pe rotation karwata hai
+    // === ALL FOUR ROTATION PATTERNS (Exam Favorite: 2024 Q4a & 2025 Q2b!) ===
     private void rebalance() {
-        int balance = left.height - right.height;
-
-        if (balance > 1) {
-            // Left-heavy: ya to LL case hai ya LR case
-            if (left.left.height < left.right.height) {
-                left.rotateLeft(); // LR ko pehle LL mein convert karo
+        if (right.height > left.height + 1) {               // Right-heavy (BF < -1)
+            if (right.left.height > right.right.height) {   // RL Case?
+                right.rotateRight();                        // Step 1: Convert RL -> RR
             }
-            rotateRight(); // ab seedha LL case hai, fix karo
-        } else if (balance < -1) {
-            // Right-heavy: ya to RR case hai ya RL case
-            if (right.right.height < right.left.height) {
-                right.rotateRight(); // RL ko pehle RR mein convert karo
+            rotateLeft();                                   // Step 2: Fix RR
+        } else if (left.height > right.height + 1) {        // Left-heavy (BF > +1)
+            if (left.right.height > left.left.height) {     // LR Case?
+                left.rotateLeft();                          // Step 1: Convert LR -> LL
             }
-            rotateLeft(); // ab seedha RR case hai, fix karo
+            rotateRight();                                  // Step 2: Fix LL
         }
     }
 
-    // 'this' ka left child naya "virtual root" ban jata hai, lekin object identity same rehti hai
-    private void rotateRight() {
-        AVLTree pivot = left;                                  // pivot = jo upar aana chahiye
-        left = pivot.left;                                     // apna naya left = pivot ka left
-        right = new AVLTree(key, pivot.right, right);          // purana content neeche chala gaya
-        key = pivot.key;                                       // apna key ab pivot ka key ban gaya
-    }
-
-    // rotateRight ka mirror-image
+    // Single Left Rotation (fixes RR) — Hubbard 3-line style
     private void rotateLeft() {
-        AVLTree pivot = right;
-        right = pivot.right;
-        left = new AVLTree(key, left, pivot.left);
-        key = pivot.key;
+        left = new AVLTree(key, left, right.left);  // Purana root + left + orphan (right.left) neeche gaya
+        key = right.key;                            // Right child ki key upar aa gayi
+        right = right.right;                        // Right child ka right ab mera right ban gaya
     }
 
-    public String toString() {
+    // Single Right Rotation (fixes LL) — Hubbard 3-line style
+    private void rotateRight() {
+        right = new AVLTree(key, left.right, right); // Purana root + orphan (left.right) + right neeche gaya
+        key = left.key;                              // Left child ki key upar aa gayi
+        left = left.left;                            // Left child ka left ab mera left ban gaya
+    }
+
+    // Inorder Traversal (Sorted output check!)
+    public String inOrder() {
+        if (this == NIL) return "";
         StringBuffer sb = new StringBuffer();
-
-        // Preorder traversal (Root, Left, Right)
-        sb.append(key);
-        if (left != NIL) {
-            sb.append(" "+left.toString());
-        }
-        if (right != NIL) {
-            sb.append(" "+right.toString());
-        }
-        // ------------------------------------------------------
-
-        // for Inorder traversal (Left, Root, Right)
-        // if (left != NIL) {
-        //     sb.append(left.toString());
-        // }
-        // sb.append(key + " ");
-        // if (right != NIL) {
-        //     sb.append(right.toString());
-        // }
-        // ------------------------------------------------------
-
-        // for Postorder traversal (Left, Right, Root)
-        // if (left != NIL) {
-        //      sb.append(left.toString());
-        // }
-        // if (right != NIL) {
-        //      sb.append(right.toString());
-        // }
-        // sb.append(key + " ");
-
-        return sb + "";
+        if (left != NIL) sb.append(left.inOrder());
+        sb.append(key + " ");
+        if (right != NIL) sb.append(right.inOrder());
+        return sb.toString();
     }
 
     public static void main(String[] args) {
-    // Root node banaya
-    AVLTree tree = new AVLTree(50);
+        AVLTree tree = new AVLTree(10);
+        tree.add(20);
+        tree.add(30);
+        tree.add(40);
+        tree.add(50);
+        tree.add(25);
 
-    // Random values add ki
-    tree.add(30);
-    tree.add(70);
-    tree.add(20);
-    tree.add(40);
-    tree.add(60);
-    tree.add(80);
-
-    System.out.println("Size of tree: " + tree.size());
-    System.out.println("Tree elements (Preorder): " + tree.toString());
-    System.out.println("Height after random inserts: " + tree.getHeight());
-
-    // ---- Real test: AVL ka asal fayda tab dikhta hai jab SORTED order mein insert karo ----
-    // Normal BST mein ye ek seedhi line (linked list) ban jata, height = 14
-    // AVL mein height hamesha O(log n) rehni chahiye
-    AVLTree sortedTest = new AVLTree(1);
-    for (int i = 2; i <= 15; i++) {
-        sortedTest.add(i);
-    }
-    System.out.println("\nSorted insert test (1 to 15, worst case for normal BST):");
-    System.out.println("Size: " + sortedTest.size());
-    System.out.println("Height: " + sortedTest.getHeight() + " (agar ye ~3-4 hai, to AVL kaam kar raha hai; agar 14 hota, to fail)");
+        System.out.println("Inorder traversal of the constructed AVL tree is:");
+        System.out.println(tree.inOrder());
     }
 }

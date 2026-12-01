@@ -10,4 +10,8 @@ public class Even {
         }
         printEven(n + 1, limit);
     }
+    public static void main(String[] args) {
+        Even e = new Even();
+        e.printEven(1, 10);
+    }
 }

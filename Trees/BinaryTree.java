@@ -5,207 +5,109 @@ public class BinaryTree {
     BinaryTree left;
     BinaryTree right;
 
+    // Constructors
     BinaryTree(Object Root) {
         this.Root = Root;
     }
+
     BinaryTree(Object Root, BinaryTree left, BinaryTree right) {
         this.Root = Root;
         this.left = left;
         this.right = right;
     }
 
-    Object getRoot() {
-        return Root;
-    }
-    BinaryTree getLeft() {
-        return left;
-    }
-    BinaryTree getRight() {
-        return right;
-    }
-
-    Object setRoot(Object Root) {
-        this.Root = Root;
-        return Root;
-    }
-    Object setLeft(BinaryTree left) {
-        this.left = left;
-        return left;
-    }
-    Object setRight(BinaryTree right) {
-        this.right = right;
-        return right;
-    }
-
-    public String toString() {
+    // 1. Preorder Traversal (Root -> Left -> Right)
+    public String preOrder() {
         StringBuffer sb = new StringBuffer();
-        
-        // Preorder traversal (Root, Left, Right)
-        // sb.append(Root);
-        // if (left != null) {
-        //     sb.append(" "+left.toString());
-        // }
-        // if (right != null) {
-        //     sb.append(" "+right.toString());
-        // }
-        
-        // for Inorder traversal (Left, Root, Right)
-        // if (left != null) {
-        //     sb.append(left.toString()); 
-        // }
-        // sb.append(Root + " ");          
-        // if (right != null) {
-        //     sb.append(right.toString()); 
-        // }
-        
-        // for Postorder traversal (Left, Right, Root)
-        if (left != null) {
-            sb.append(left.toString()); 
-        }
-        if (right != null) {
-            sb.append(right.toString());
-        }
         sb.append(Root + " ");
-
-        return sb + "";  
+        if (left != null) sb.append(left.preOrder());
+        if (right != null) sb.append(right.preOrder());
+        return sb.toString();
     }
 
-    int size() {
-        if(left == null && right == null){
-            return 1;
-        }
-        if (left == null) {
-            return 1 + right.size();
-        }
-        if (right == null) {
-            return 1 + left.size();
-        }
+    // 2. Inorder Traversal (Left -> Root -> Right)
+    public String inOrder() {
+        StringBuffer sb = new StringBuffer();
+        if (left != null) sb.append(left.inOrder());
+        sb.append(Root + " ");
+        if (right != null) sb.append(right.inOrder());
+        return sb.toString();
+    }
+
+    // 3. Postorder Traversal (Left -> Right -> Root)
+    public String postOrder() {
+        StringBuffer sb = new StringBuffer();
+        if (left != null) sb.append(left.postOrder());
+        if (right != null) sb.append(right.postOrder());
+        sb.append(Root + " ");
+        return sb.toString();
+    }
+
+    // 4. Recursive Size (Total Nodes)
+    public int size() {
+        if (left == null && right == null) return 1;
+        if (left == null) return 1 + right.size();
+        if (right == null) return 1 + left.size();
         return 1 + left.size() + right.size();
     }
 
-    int height() {
-        if(Root == null){
-            return -1;
-        }
-        int leftst = 0;
-        int rightst = 0;
-        if (left != null) {
-            leftst = 1 + left.height();
-        }
-        if (right != null) {
-            rightst = 1 + right.height();
-        }
-        return leftst > rightst ? leftst : rightst;
+    // 5. Recursive Height (Edges from root to deepest leaf; leaf = 0, empty = -1)
+    public int height() {
+        if (Root == null) return -1;
+        int leftH = 0, rightH = 0;
+        if (left != null) leftH = 1 + left.height();
+        if (right != null) rightH = 1 + right.height();
+        return leftH > rightH ? leftH : rightH;
     }
 
-    public boolean search(Object val){
-        if (Root == val){
-            return true;
-        }
-        if (left != null){
-            if (left.search(val)){
-                return true;
-            }
-        }
-        if (right != null){
-            if (right.search(val)){
-                return true;
-            }
-        }
+    // 6. Recursive Search / Contains (FIXED: checks return value!)
+    public boolean search(Object val) {
+        if (Root.equals(val)) return true;
+        if (left != null && left.search(val)) return true;
+        if (right != null && right.search(val)) return true;
         return false;
     }
 
-    public boolean equals(BinaryTree other) {
-        if (other == null) {
-            return false;
-        }
-        if (this.size() != other.size()) {
-            return false;
-        }
-        if (this.height() != other.height()) {
-            return false;
-        }
-        if (this.Root != other.Root) {
-            return false;
-        }
-        if (this.left != null && other.left != null){
-            if (this.left.equals(other.left) == false){
-                return false;
-            }
-        }
-        if (this.right != null && other.right != null){
-            if (this.right.equals(other.right) == false){
-                return false;
-            }
-        }
-        return true;
+    // 7. Count Leaf Nodes
+    public int countLeaves() {
+        if (left == null && right == null) return 1;
+        int leaves = 0;
+        if (left != null) leaves += left.countLeaves();
+        if (right != null) leaves += right.countLeaves();
+        return leaves;
     }
 
-    int countLeaves() {
-        if (left == null && right == null) {
-            return 1;
-        }
-        int leftLeaves = 0;
-        int rightLeaves = 0;
-        if (left != null) {
-            leftLeaves = left.countLeaves();
-        }
-        if (right != null) {
-            rightLeaves = right.countLeaves();
-        }
-        return leftLeaves + rightLeaves;
-    }
-
-    void printlevel(int targetLevel){
+    // 8. Print Specific Level (used to build Level Order Traversal!)
+    public void printLevel(int targetLevel) {
         if (targetLevel == 0) {
             System.out.print(Root + " ");
         } else {
-            if (left != null) {
-                left.printlevel(targetLevel - 1);
-            }
-            if (right != null) {
-                right.printlevel(targetLevel - 1);
-            }
+            if (left != null) left.printLevel(targetLevel - 1);
+            if (right != null) right.printLevel(targetLevel - 1);
         }
     }
 
     public static void main(String[] args) {
-        BinaryTree A = new BinaryTree("A" , new BinaryTree("B", new BinaryTree("D"), new BinaryTree("E")), new BinaryTree("C", new BinaryTree("F"), new BinaryTree("G")));
-        // BinaryTree A = new BinaryTree("A" , B , C);
-        // BinaryTree B = new BinaryTree("B" , D , E);
-        // BinaryTree C = new BinaryTree("C" , F , G);
-        // BinaryTree D = new BinaryTree("D");
-        // BinaryTree E = new BinaryTree("E");
-        // BinaryTree F = new BinaryTree("F");
-        // BinaryTree G = new BinaryTree("G");
-        // System.out.println(A.toString());
-        // System.out.println("Size of the tree: " + A.size());
-        // System.out.println("Height of the tree: " + A.height());
-        // System.out.println("Search for 'D': " + A.search("D"));
-        // System.out.println("Search for 'H': " + A.search("H"));
+        // Bottom-up or Nested Construction (Exam Favorite!)
+        BinaryTree D = new BinaryTree("D");
+        BinaryTree E = new BinaryTree("E");
+        BinaryTree F = new BinaryTree("F");
+        BinaryTree G = new BinaryTree("G");
+        BinaryTree B = new BinaryTree("B", D, E);
+        BinaryTree C = new BinaryTree("C", F, G);
+        BinaryTree A = new BinaryTree("A", B, C);
 
-        BinaryTree B = new BinaryTree("A" , new BinaryTree("B", new BinaryTree("D"), new BinaryTree("E")), new BinaryTree("C"));
-        BinaryTree C = new BinaryTree("A" , new BinaryTree("B", new BinaryTree("X"), new BinaryTree("E")), new BinaryTree("C", new BinaryTree("F"), new BinaryTree("G")));
+        System.out.println("Preorder:  " + A.preOrder());
+        System.out.println("Inorder:   " + A.inOrder());
+        System.out.println("Postorder: " + A.postOrder());
+        System.out.println("Size:      " + A.size());
+        System.out.println("Height:    " + A.height());
+        System.out.println("Has 'H'?   " + A.search("H"));
 
-        System.out.println("\n--- EQUALS TEST ---");
-        System.out.println("A equals B? " + A.equals(B)); 
-        System.out.println("A equals C? " + A.equals(C));
-
-        // ----------------------------------------
-        System.out.println("Leaves in A: " + A.countLeaves());
-        System.out.println("Leaves in B: " + B.countLeaves());
-        System.out.println("Leaves in C: " + C.countLeaves());
-        System.out.print("Nodes at level 2 in A: ");
-        A.printlevel(2);
-        System.out.println();
-
-        // ----------------------------------------
-
-        // int h = A.height();
-        // System.out.print("Level Order Traversal: ");
-        // for (int i = 0; i <= h; i++) {
-        //     A.printlevel(i);
-        // }
+        // Level Order using printLevel()
+        System.out.print("LevelOrder: ");
+        for (int i = 0; i <= A.height(); i++) {
+            A.printLevel(i);
+        }
     }
-        
 }

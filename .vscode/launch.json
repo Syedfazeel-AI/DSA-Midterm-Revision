@@ -6,6 +6,62 @@
     "configurations": [
         {
             "type": "java",
+            "name": "Graph",
+            "request": "launch",
+            "mainClass": "Graphs.Graph",
+            "projectName": "DSA_prac_90dacf84"
+        },
+        {
+            "type": "java",
+            "name": "Main",
+            "request": "launch",
+            "mainClass": "DSA_HT.Main",
+            "projectName": "DSA_prac_90dacf84"
+        },
+        {
+            "type": "java",
+            "name": "TowerOfHanoi",
+            "request": "launch",
+            "mainClass": "Recursion.TowerOfHanoi",
+            "projectName": "DSA_prac_90dacf84"
+        },
+        {
+            "type": "java",
+            "name": "Even",
+            "request": "launch",
+            "mainClass": "Recursion.Even",
+            "projectName": "DSA_prac_90dacf84"
+        },
+        {
+            "type": "java",
+            "name": "Counting",
+            "request": "launch",
+            "mainClass": "Recursion.Counting",
+            "projectName": "DSA_prac_90dacf84"
+        },
+        {
+            "type": "java",
+            "name": "linkedlist",
+            "request": "launch",
+            "mainClass": "Recursion.linkedlist",
+            "projectName": "DSA_prac_90dacf84"
+        },
+        {
+            "type": "java",
+            "name": "array",
+            "request": "launch",
+            "mainClass": "Recursion.array",
+            "projectName": "DSA_prac_90dacf84"
+        },
+        {
+            "type": "java",
+            "name": "Factorial",
+            "request": "launch",
+            "mainClass": "Recursion.Factorial",
+            "projectName": "DSA_prac_90dacf84"
+        },
+        {
+            "type": "java",
             "name": "Benchmark",
             "request": "launch",
             "mainClass": "Benchmark",

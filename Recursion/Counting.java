@@ -8,4 +8,8 @@ public class Counting {
         System.out.println(n);
         return count(n + 1);
     }
+    public static void main(String[] args) {
+        Counting c = new Counting();
+        c.count(1);
+    }
 }

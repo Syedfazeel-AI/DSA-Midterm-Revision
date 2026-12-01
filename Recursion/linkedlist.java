@@ -14,7 +14,19 @@ public class linkedlist {
         if (head == null){
             return ;
         }
-        System.out.println(head.data);
+        
         printlist(head.next);
+        System.out.println(head.data);
+    }
+
+    public static void main(String[] args) {
+        linkedlist list = new linkedlist();
+        Node head = new Node(1);
+        head.next = new Node(2);
+        head.next.next = new Node(3);
+        head.next.next.next = new Node(4);
+        head.next.next.next.next = new Node(5);
+
+        list.printlist(head);
     }
 }
